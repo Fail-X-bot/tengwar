@@ -1,687 +1,1354 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Militair Logboek Pro</title>
-  <style>
-    :root {
-      --bg-color: #1e241e;
-      --card-bg: #2a322a;
-      --accent: #5b7052;
-      --accent-hover: #4a5c42;
-      --text: #e0e6df;
-      --border: #3d483d;
-      --danger: #8b0000;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nederlands ⇄ Tengwar</title>
+<style>
+  @font-face {
+    font-family: 'TengwarLokaal';
+    src: url('./tengtelc.ttf') format('truetype'),
+         local('Tengwar Telcontar'),
+         local('TengwarTelcontar');
+    font-weight: normal;
+    font-style: normal;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f5f2eb;
+    --surface: #fffdf9;
+    --surface-soft: #fcfaf5;
+    --ink: #1f1d1a;
+    --muted: #5c564e;
+    --accent: #2f5241;
+    --accent-soft: #eef3f0;
+    --border: #dfd8ca;
+  }
+
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.65rem;
+  }
+
+  .header-rechts {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .2rem;
+    gap: .2rem;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 700;
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .mode-btn.actief {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .32rem .85rem;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-label input {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  #melding {
+    color: #9b2c2c;
+    margin: 0 0 1rem;
+    min-height: 1.2em;
+    font-size: .92rem;
+  }
+
+  .translate-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: .75rem;
+    align-items: stretch;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 820px) {
+    .translate-bar {
+      grid-template-columns: 1fr;
     }
+  }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text);
-      margin: 0;
-      padding: 15px;
-      padding-bottom: 90px;
+  .paneel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .paneel-kop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    font-size: .82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+
+  textarea.nl-invoer {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.15rem;
+    padding: .75rem .9rem;
+  }
+
+  textarea.nl-invoer:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .tengwar-vak {
+    min-height: 120px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    padding: .65rem .85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .25rem .45rem;
+  }
+
+  .spatie-blok {
+    width: 22px;
+    height: 76px;
+    border-bottom: 1px dashed #cfc6b4;
+    margin: 0 3px;
+  }
+
+  .leeg-hint {
+    color: #8a8277;
+    font-style: italic;
+    align-self: center;
+  }
+
+  .ipa-regel {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .95rem;
+    color: var(--accent);
+    font-weight: 600;
+    min-height: 1.4em;
+  }
+
+  .woord-bijschrift {
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: .15rem;
+  }
+
+  .keer-om-knop {
+    align-self: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.2rem;
+    font-weight: 700;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+
+  .keer-om-knop:hover {
+    background: #ece6d8;
+  }
+
+  button.actie {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .4rem .75rem;
+    cursor: pointer;
+  }
+
+  button.actie:hover {
+    background: #ece6d8;
+  }
+
+  .suggesties-sectie {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .suggesties-sectie h2 {
+    margin: 0 0 .65rem;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+
+  .suggesties-lijst {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .suggestie-groep {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .6rem .8rem;
+  }
+
+  .suggestie-kop {
+    font-size: .82rem;
+    color: var(--muted);
+    margin-bottom: .35rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+  .chip {
+    background: var(--accent-soft);
+    border: 1px solid #c7d6ce;
+    color: #1f3a2d;
+    border-radius: 999px;
+    padding: .22rem .65rem;
+    font-size: .88rem;
+    font-weight: 600;
+  }
+
+  .chip.exact {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .chip.exact small {
+    color: #d8e6df;
+  }
+
+  .chip small {
+    font-weight: 400;
+    color: #4c6659;
+  }
+
+  .toetsenbord-kaart {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+
+  .toetsenbord-kop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .toetsenbord-kop h2 {
+    margin: 0;
+    font-size: .95rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+  }
+
+  .toetsenbord-sectie {
+    margin-bottom: 1.15rem;
+  }
+
+  .toetsenbord-sectie:last-child {
+    margin-bottom: 0;
+  }
+
+  .toetsenbord-label {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: .5rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .tehta-rij {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  @media (max-width: 600px) {
+    .tehta-rij {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
 
-    h1 { text-align: center; color: #a3b899; margin-bottom: 15px; font-size: 1.5em; }
+  .tema-koppen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .5rem;
+    margin-bottom: .4rem;
+    text-align: center;
+    font-size: .74rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .03em;
+  }
 
-    .panel {
-      background: var(--card-bg);
-      padding: 15px;
-      border-radius: 8px;
-      margin-bottom: 15px;
-      border: 1px solid var(--border);
+  .hoofd-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .overige-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  @media (max-width: 600px) {
+    .overige-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
 
-    input, select, button {
-      width: 100%;
-      padding: 10px;
-      margin: 5px 0 10px 0;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: #181c18;
-      color: var(--text);
-      box-sizing: border-box;
-      font-size: 0.95em;
-    }
+  .key-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem .4rem;
+    height: 82px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+    color: var(--ink);
+    transition: background .12s ease, border-color .12s ease;
+  }
 
-    button {
-      background: var(--accent);
-      color: white;
-      font-weight: bold;
-      border: none;
-      cursor: pointer;
-    }
+  .key-btn:hover {
+    background: #ece6d8;
+    border-color: #c8beaa;
+  }
 
-    button.btn-danger { background: var(--danger); }
-    button.btn-sec { background: #3a4738; }
+  .key-glyph {
+    font-family: 'TengwarLokaal', serif;
+    font-size: 2rem;
+    line-height: 1.15;
+    height: 2.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-    .tag-cloud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin: 5px 0 10px 0;
-    }
+  .key-naam {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+  }
 
-    .tag-chip {
-      background: #181c18;
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 12px;
-      font-size: 0.8em;
-      cursor: pointer;
-    }
+  .key-ipa {
+    font-size: .72rem;
+    color: var(--accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 
-    .tag-chip.active {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
-    }
-
-    .manage-tag-chip {
-      background: #181c18;
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 12px;
-      font-size: 0.8em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .manage-tag-chip button {
-      background: none;
-      border: none;
-      color: #ff6b6b;
-      padding: 0;
-      margin: 0;
-      cursor: pointer;
-      font-size: 0.9em;
-      width: auto;
-    }
-
-    .item-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .item-card.nested {
-      margin-left: 15px;
-      border-left: 3px solid var(--accent);
-    }
-
-    .item-img {
-      width: 50px;
-      height: 50px;
-      object-fit: cover;
-      border-radius: 5px;
-      background: #181c18;
-      flex-shrink: 0;
-    }
-
-    .item-info { flex-grow: 1; }
-    .item-title { font-weight: bold; font-size: 1em; }
-    .item-sub { font-size: 0.8em; color: #a0a0a0; margin: 2px 0; }
-    .tag { background: #3a4738; padding: 2px 6px; border-radius: 3px; font-size: 0.75em; margin-right: 4px; display: inline-block; }
-
-    .action-btns { display: flex; gap: 5px; }
-    .action-btns button { width: auto; padding: 6px 10px; margin: 0; font-size: 0.8em; }
-
-    .checkbox-container input { width: 20px; height: 20px; }
-
-    #batch-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #111511;
-      padding: 10px 15px;
-      border-top: 2px solid var(--accent);
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .hidden { display: none !important; }
-  </style>
+  .verborgen {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
-
-  <h1>🪖 Militair Logboek</h1>
-
-  <div class="panel">
-    <input type="text" id="search-input" placeholder="🔍 Zoek op naam, tag of inhoud..." oninput="renderItems()">
-    
-    <div style="display: flex; gap: 5px;">
-      <select id="filter-location" onchange="renderItems()" style="margin: 0;">
-        <option value="ALL">🌍 Alle Locaties</option>
-      </select>
-      
-      <select id="sort-order" onchange="renderItems()" style="margin: 0;">
-        <option value="NEWEST">⏳ Nieuwste eerst</option>
-        <option value="OLDEST">⌛ Oudste eerst</option>
-        <option value="AZ">🔤 Naam (A-Z)</option>
-        <option value="ZA">🔤 Naam (Z-A)</option>
-      </select>
-    </div>
-
-    <label style="margin-top: 10px; display: block; font-size: 0.85em;">Filter op trefwoorden (selecteer meerdere):</label>
-    <div class="tag-cloud" id="filter-tags-cloud"></div>
-  </div>
-
-  <details class="panel" id="form-panel">
-    <summary><strong id="form-title">➕ Nieuw Item / Instellingen</strong></summary>
-    <br>
-    <input type="hidden" id="edit-item-id" value="">
-
-    <label>Naam item:</label>
-    <input type="text" id="new-name" placeholder="bv. Rugzak 60L, Kompas, Vest">
-
-    <label>Locatie / Waar zit het in?:</label>
-    <select id="new-parent"></select>
-
-    <label>Selecteer Trefwoorden (Klik om te kiezen):</label>
-    <div class="tag-cloud" id="existing-tags-cloud"></div>
-
-    <label>Nieuw trefwoord toevoegen:</label>
-    <div style="display: flex; gap: 5px;">
-      <input type="text" id="custom-tag-input" placeholder="bv. inhoud, waterdicht" style="margin:0;">
-      <button type="button" onclick="addCustomTag()" style="width: auto; margin:0;">+ Tag</button>
-    </div>
-    <small style="color: #a0a0a0; display:block; margin-bottom: 10px;">💡 Gebruik het trefwoord <b>"inhoud"</b> om van dit item een tas/container te maken!</small>
-
-    <label>Foto (optioneel):</label>
-    <input type="file" id="new-photo" accept="image/*">
-
-    <button type="button" id="save-btn" onclick="saveItem()">Item Opslaan</button>
-    <button type="button" id="cancel-btn" class="btn-sec hidden" onclick="resetForm()">Annuleren</button>
-
-    <hr style="border-color: var(--border); margin: 15px 0;">
-
-    <details style="margin-bottom: 10px;">
-      <summary>🏷️ Trefwoorden Beheren / Verwijderen</summary>
-      <br>
-      <small style="color: #a0a0a0; display:block; margin-bottom: 5px;">Klik op het kruisje om een trefwoord definitief uit de lijst te wissen:</small>
-      <div class="tag-cloud" id="manage-tags-cloud"></div>
-    </details>
-
-    <details style="margin-bottom: 10px;">
-      <summary>⚙️ Locaties Beheren</summary>
-      <br>
-      <input type="text" id="new-location-name" placeholder="Nieuwe locatie (bv. Voertuig)">
-      <button type="button" onclick="addCustomLocation()">Locatie Toevoegen</button>
-      
-      <label>Bestaande locatie verwijderen:</label>
-      <div style="display:flex; gap:5px;">
-        <select id="delete-location-select" style="margin:0;"></select>
-        <button type="button" class="btn-danger" onclick="deleteLocation()" style="width:auto; margin:0;">Verwijderen</button>
+<main>
+  <header>
+    <h1>Nederlands ⇄ Tengwar</h1>
+    <div class="header-rechts">
+      <div class="mode-switch" role="group" aria-label="Kies Tengwar modus">
+        <button type="button" class="mode-btn actief" data-mode="classic">Classic Mode</button>
+        <button type="button" class="mode-btn" data-mode="general">General Mode</button>
       </div>
-    </details>
+      <label class="toggle-label" title="Schakel overige medeklinkers aan of uit; bij uit worden letters uit de hoofdtabel gekozen">
+        <input type="checkbox" id="toggle-overige" checked>
+        <span>Overige medeklinkers</span>
+      </label>
+    </div>
+  </header>
 
-    <details>
-      <summary>💾 Backup & Herstel (Voorkom dataverlies)</summary>
-      <br>
-      <small style="color: #a0a0a0; display:block; margin-bottom: 5px;">
-        Maak regelmatig een backup om te voorkomen dat je spullen kwijtraakt bij het wissen van je browsergeschiedenis.
-      </small>
-      <button type="button" class="btn-sec" onclick="exportData()">📥 Reservekopie Downloaden (Backup)</button>
-      
-      <label style="margin-top: 10px; display:block;">Backup bestand inladen:</label>
-      <input type="file" id="import-file" accept=".json" onchange="importData(event)">
-    </details>
-  </details>
+  <p id="melding"></p>
 
-  <div id="item-list"></div>
+  <div class="translate-bar">
+    <section class="paneel">
+      <div class="paneel-kop">
+        <span>Nederlands</span>
+        <button type="button" class="actie" id="btn-wis-nl">Wissen</button>
+      </div>
+      <textarea id="nl-invoer" class="nl-invoer" placeholder="Typ een Nederlands woord of zin..." autofocus></textarea>
+      <div class="ipa-regel" id="nl-naar-ipa">//</div>
+    </section>
 
-  <div id="batch-bar" class="hidden">
-    <span id="selected-count">0 gekozen</span>
-    <select id="move-destination" style="margin:0;"></select>
-    <button onclick="moveSelectedItems()" style="margin:0; width:auto;">Verplaatsen</button>
+    <button type="button" class="keer-om-knop" id="btn-keer-om" title="Zet de huidige vertaling over naar het rechterpaneel">⇄</button>
+
+    <section class="paneel">
+      <div class="paneel-kop">
+        <span>Tengwar → Uitspraak</span>
+        <div style="display:flex; gap:.35rem; flex-wrap:wrap;">
+          <button type="button" class="actie" id="btn-spatie">Spatie</button>
+          <button type="button" class="actie" id="btn-backspace">Backspace</button>
+          <button type="button" class="actie" id="btn-wis-tengwar">Wissen</button>
+        </div>
+      </div>
+      <div class="tengwar-vak" id="tengwar-scherm"></div>
+      <div class="ipa-regel" id="tengwar-naar-ipa">//</div>
+    </section>
   </div>
 
-  <script>
-    let locations = JSON.parse(localStorage.getItem('mil_locations')) || ["Thuis", "Basis", "Kast A"];
-    let allTags = JSON.parse(localStorage.getItem('mil_tags')) || ["inhoud", "kleding", "navigatie", "essentieel"];
-    let items = JSON.parse(localStorage.getItem('mil_items')) || [];
-    
-    let selectedTagsForForm = [];
-    let selectedTagsForFilter = [];
+  <section class="paneel" style="margin-bottom: 1.25rem;">
+    <div class="paneel-kop">
+      <span id="weergave-titel">Tengwar-weergave (Classic Mode)</span>
+      <span id="modus-info" style="font-size:.75rem; font-weight:500; text-transform:none;">Met overige medeklinkers (rómen, lambe, silme...)</span>
+    </div>
+    <div class="tengwar-vak" id="nl-naar-tengwar-scherm" style="min-height: 98px;"></div>
+  </section>
 
-    function saveData() {
-      localStorage.setItem('mil_locations', JSON.stringify(locations));
-      localStorage.setItem('mil_tags', JSON.stringify(allTags));
-      localStorage.setItem('mil_items', JSON.stringify(items));
+  <section class="suggesties-sectie">
+    <h2>Fonetische match &amp; mogelijke Nederlandse woorden (vanaf het Tengwar-paneel)</h2>
+    <div class="suggesties-lijst" id="suggesties"></div>
+  </section>
+
+  <section class="toetsenbord-kaart">
+    <div class="toetsenbord-kop">
+      <h2>On-screen Tengwar-toetsenbord</h2>
+    </div>
+
+    <div class="toetsenbord-sectie">
+      <div class="toetsenbord-label" id="tehta-instructie">1. Klinkers (Tehtar) — plaatst op de voorafgaande medeklinker of drager</div>
+      <div class="tehta-rij" id="tehta-toetsen"></div>
+    </div>
+
+    <div class="toetsenbord-sectie">
+      <div class="toetsenbord-label">2. Hoofdtabel</div>
+      <div class="tema-koppen">
+        <div>I · Tincotéma</div>
+        <div>II · Parmatéma</div>
+        <div>III · Calmatéma</div>
+        <div>IV · Quessetéma</div>
+      </div>
+      <div class="hoofd-grid" id="hoofd-toetsen"></div>
+    </div>
+
+    <div class="toetsenbord-sectie" id="sectie-overige">
+      <div class="toetsenbord-label">3. Overige medeklinkers &amp; dragers</div>
+      <div class="overige-grid" id="overige-toetsen"></div>
+    </div>
+
+    <div class="toetsenbord-sectie verborgen" id="sectie-drager-enkel">
+      <div class="toetsenbord-label">3. Klinkerdrager (voor losse klinker)</div>
+      <div class="overige-grid" id="drager-enkel-toetsen"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const GLYPHS = {
+  tinco: "\ue000", ando: "\ue004", sule: "\ue008", anto: "\ue00c", numen: "\ue010", ore: "\ue014",
+  parma: "\ue001", umbar: "\ue005", formen: "\ue009", ampa: "\ue00d", malta: "\ue011", vala: "\ue015",
+  calma: "\ue002", anga: "\ue006", harma: "\ue00a", anca: "\ue00e", noldo: "\ue012", anna: "\ue016",
+  quesse: "\ue003", ungwe: "\ue007", hwesta: "\ue00b", unque: "\ue00f", nwalme: "\ue013", vilya: "\ue017",
+  romen: "\ue020", arda: "\ue021", lambe: "\ue022", alda: "\ue023",
+  silme: "\ue024", silme_nuquerna: "\ue025", esse: "\ue026", esse_nuquerna: "\ue027",
+  hyarmen: "\ue028", hwesta_sindarinwa: "\ue029", yanta: "\ue02a", ure: "\ue02b",
+  telco: "\ue02e", ara: "\ue02c"
+};
+
+const TEHTA_TOETSEN = [
+  { id: "three_dots_above", naam: "a / aa", ipa: "a" },
+  { id: "acute_above", naam: "e / ee / ə", ipa: "e" },
+  { id: "dot_above", naam: "i / ie", ipa: "i" },
+  { id: "right_curl", naam: "o / oo / eu", ipa: "o" },
+  { id: "left_curl", naam: "u / oe / uu / y", ipa: "u" }
+];
+
+const HOOFD_TOETSEN = [
+  { id: "tinco", naam: "tinco", ipa: "t" },
+  { id: "parma", naam: "parma", ipa: "p" },
+  { id: "calma", naam: "calma", ipa: "k" },
+  { id: "quesse", naam: "quesse", ipa: "kw" },
+
+  { id: "ando", naam: "ando", ipa: "d" },
+  { id: "umbar", naam: "umbar", ipa: "b" },
+  { id: "anga", naam: "anga", ipa: "g" },
+  { id: "ungwe", naam: "ungwe", ipa: "gw" },
+
+  { id: "sule", naam: "súle", ipa: "θ / s" },
+  { id: "formen", naam: "formen", ipa: "f" },
+  { id: "harma", naam: "harma", ipa: "x / h" },
+  { id: "hwesta", naam: "hwesta", ipa: "xw" },
+
+  { id: "anto", naam: "anto", ipa: "ð / z" },
+  { id: "ampa", naam: "ampa", ipa: "v" },
+  { id: "anca", naam: "anca", ipa: "ɣ" },
+  { id: "unque", naam: "unque", ipa: "ɣw" },
+
+  { id: "numen", naam: "númen", ipa: "n" },
+  { id: "malta", naam: "malta", ipa: "m" },
+  { id: "noldo", naam: "ñoldo", ipa: "ŋ" },
+  { id: "nwalme", naam: "ñwalme", ipa: "ŋw" },
+
+  { id: "ore", naam: "óre", ipa: "r / l" },
+  { id: "vala", naam: "vala", ipa: "ʋ" },
+  { id: "anna", naam: "anna", ipa: "j" },
+  { id: "vilya", naam: "vilya", ipa: "w" }
+];
+
+const OVERIGE_TOETSEN = [
+  { id: "romen", naam: "rómen", ipa: "r" },
+  { id: "lambe", naam: "lambe", ipa: "l" },
+  { id: "silme", naam: "silme", ipa: "s" },
+  { id: "esse", naam: "esse", ipa: "z" },
+  { id: "hyarmen", naam: "hyarmen", ipa: "h" },
+  { id: "yanta", naam: "yanta", ipa: "ei/ui" },
+  { id: "ure", naam: "úre", ipa: "au/ou" },
+  { id: "telco", naam: "telco", ipa: "drager" },
+  { id: "ara", naam: "ára", ipa: "lang" }
+];
+
+const DRAGER_ENKEL_TOETSEN = [
+  { id: "telco", naam: "telco", ipa: "drager" }
+];
+
+const TEHTAR = TEHTA_TOETSEN.map(t => t.id);
+
+const DECODE_TENGWAR_IPA = {
+  tinco: "t", parma: "p", calma: "k", quesse: "kw",
+  ando: "d", umbar: "b", anga: "g", ungwe: "gw",
+  sule: "s", formen: "f", harma: "x", hwesta: "xw",
+  anto: "z", ampa: "v", anca: "ɣ", unque: "ɣw",
+  numen: "n", malta: "m", noldo: "ŋ", nwalme: "ŋw",
+  ore: "r", vala: "ʋ", anna: "j", vilya: "w",
+  romen: "r", lambe: "l", silme: "s", esse: "z", hyarmen: "h",
+  yanta: "i", ure: "u", telco: "", ara: "ː"
+};
+const ALLE_TEHTA_META = Object.fromEntries(TEHTA_TOETSEN.map(t => [t.id, t]));
+
+const NL_FALLBACK_DICT = {
+  hallo: "hɑˈloː",
+  wereld: "ˈʋeːrəlt",
+  woord: "ʋoːrt",
+  woorden: "ˈʋoːrdə(n)",
+  huis: "ɦœys",
+  boek: "buk",
+  licht: "lɪxt",
+  nacht: "nɑxt",
+  water: "ˈʋaːtər",
+  vuur: "vyːr",
+  muur: "myːr",
+  lucht: "lʏxt",
+  aarde: "ˈaːrdə",
+  vriend: "vrint",
+  elven: "ˈɛlvə(n)",
+  taal: "taːl",
+  schrijven: "ˈsxrɛivə(n)",
+  mode: "ˈmoːdə",
+  klassiek: "klɑˈsik",
+  algemeen: "ɑlɣəˈmeːn"
+};
+
+const FALLBACK_KLANKEN = {
+  sch: "sx", ch: "x", ng: "ŋ", nk: "ŋk", tj: "tj", sj: "ʃ", qu: "kʋ",
+  auw: "ɑu", ouw: "ɑu", oe: "u", ui: "œy", eu: "øː", ei: "ɛi", ij: "ɛi", ou: "ɑu", au: "ɑu",
+  aa: "aː", ee: "eː", oo: "oː", uu: "yː", ie: "i",
+  a: "ɑ", e: "ɛ", i: "ɪ", o: "ɔ", u: "ʏ", y: "y",
+  w: "ʋ", g: "ɣ", c: "k", q: "k", x: "ks"
+};
+
+const FALLBACK_PATROON = new RegExp(
+  Object.keys(FALLBACK_KLANKEN)
+    .sort((a, b) => b.length - a.length)
+    .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|"),
+  "g"
+);
+
+const DIFTONGEN_MET_OVERIGE = {
+  "ɛi": ["yanta", "acute_above"],
+  "ɛɪ": ["yanta", "acute_above"],
+  "œy": ["yanta", "right_curl"],
+  "ɑu": ["ure", "three_dots_above"],
+  "ʌu": ["ure", "three_dots_above"],
+  "ʌʊ": ["ure", "three_dots_above"]
+};
+
+const DIFTONGEN_ZONDER_OVERIGE = {
+  "ɛi": ["anna", "acute_above"],
+  "ɛɪ": ["anna", "acute_above"],
+  "œy": ["anna", "right_curl"],
+  "ɑu": ["vilya", "three_dots_above"],
+  "ʌu": ["vilya", "three_dots_above"],
+  "ʌʊ": ["vilya", "three_dots_above"]
+};
+
+const KLINKER_TEHTA = {
+  "a": "three_dots_above", "ɑ": "three_dots_above", "ʌ": "three_dots_above",
+  "e": "acute_above", "ɛ": "acute_above", "ə": "acute_above",
+  "i": "dot_above", "ɪ": "dot_above",
+  "o": "right_curl", "ɔ": "right_curl", "ø": "right_curl",
+  "u": "left_curl", "ʊ": "left_curl", "ʏ": "left_curl",
+  "y": "left_curl"
+};
+
+const CONS_MAP_MET_OVERIGE = {
+  "t": "tinco", "d": "ando", "n": "numen", "r": "romen", "ɹ": "romen",
+  "ɾ": "romen", "ʀ": "romen", "ʁ": "romen", "l": "lambe", "ɫ": "lambe",
+  "s": "silme", "z": "esse", "p": "parma", "b": "umbar", "f": "formen",
+  "v": "ampa", "ʋ": "vala", "w": "vala", "m": "malta", "k": "calma",
+  "ɣ": "anca", "ɡ": "anga", "g": "anga", "x": "harma", "χ": "harma",
+  "ŋ": "noldo", "j": "anna", "h": "hyarmen", "ɦ": "hyarmen"
+};
+
+const CONS_MAP_ZONDER_OVERIGE = {
+  "t": "tinco", "d": "ando", "n": "numen", "r": "ore", "ɹ": "ore",
+  "ɾ": "ore", "ʀ": "ore", "ʁ": "ore", "l": "ore", "ɫ": "ore",
+  "s": "sule", "z": "anto", "p": "parma", "b": "umbar", "f": "formen",
+  "v": "ampa", "ʋ": "vala", "w": "vala", "m": "malta", "k": "calma",
+  "ɣ": "anca", "ɡ": "anga", "g": "anga", "x": "harma", "χ": "harma",
+  "ŋ": "noldo", "j": "anna", "h": "harma", "ɦ": "harma"
+};
+
+const UITSCHRIJVEN = { "ʃ": "sj", "ʒ": "zj", "c": "tj", "ɟ": "dj" };
+
+let modus = "classic";
+let gebruikOverige = true;
+
+function nederlandsNaarIpa(woord) {
+  const clean = woord.trim().toLowerCase();
+  if (!clean) return "";
+  if (Object.prototype.hasOwnProperty.call(NL_FALLBACK_DICT, clean)) {
+    return NL_FALLBACK_DICT[clean];
+  }
+  const enkel = clean.replace(/([b-df-hj-np-tv-z])\1/g, "$1");
+  return enkel.replace(FALLBACK_PATROON, match => FALLBACK_KLANKEN[match]);
+}
+
+function isLetterChar(ch) {
+  return /\p{L}/u.test(ch);
+}
+
+function isModifierLetter(ch) {
+  return /\p{Lm}/u.test(ch);
+}
+
+function ipaNaarTokens(ipa) {
+  const diftongen = gebruikOverige ? DIFTONGEN_MET_OVERIGE : DIFTONGEN_ZONDER_OVERIGE;
+  let cleaned = ipa.replace(/\(n\)/g, "n");
+  for (const [klank, vervanging] of Object.entries(UITSCHRIJVEN)) {
+    cleaned = cleaned.split(klank).join(vervanging);
+  }
+
+  const tokens = [];
+  let i = 0;
+  while (i < cleaned.length) {
+    const tweeklank = cleaned.slice(i, i + 2);
+    if (Object.prototype.hasOwnProperty.call(diftongen, tweeklank)) {
+      tokens.push({ kind: "V", ipa: tweeklank, tengwa: null, tehta: null, long: true });
+      i += 2;
+      continue;
     }
 
-    // --- BACKUP & HERSTEL FUNCTIES ---
-    function exportData() {
-      const data = { locations, tags: allTags, items };
-      const jsonStr = JSON.stringify(data, null, 2);
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `logboek_backup_${new Date().toISOString().slice(0,10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+    const ch = cleaned[i];
+    i += 1;
+
+    if (Object.prototype.hasOwnProperty.call(KLINKER_TEHTA, ch)) {
+      tokens.push({ kind: "V", ipa: ch, tengwa: null, tehta: null, long: false });
+    } else if (ch === "ː") {
+      if (tokens.length > 0 && tokens[tokens.length - 1].kind === "V") {
+        tokens[tokens.length - 1].long = true;
+        tokens[tokens.length - 1].ipa += "ː";
+      }
+    } else if ("ˈˌ".includes(ch) || !isLetterChar(ch) || isModifierLetter(ch)) {
+      continue;
+    } else {
+      tokens.push({ kind: "C", ipa: ch, tengwa: null, tehta: null, long: false });
     }
+  }
+  return tokens;
+}
 
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+function koppelTengwar(tokens) {
+  const consMap = gebruikOverige ? CONS_MAP_MET_OVERIGE : CONS_MAP_ZONDER_OVERIGE;
+  const diftongen = gebruikOverige ? DIFTONGEN_MET_OVERIGE : DIFTONGEN_ZONDER_OVERIGE;
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (data.locations && data.items) {
-            locations = data.locations;
-            allTags = data.tags || [];
-            items = data.items;
-            saveData();
-            updateUI();
-            alert("Backup succesvol ingeladen!");
-          } else {
-            alert("Ongeldig backup bestand.");
-          }
-        } catch (err) {
-          alert("Fout bij het lezen van het bestand.");
-        }
+  return tokens.map(tok => {
+    if (tok.kind === "C") {
+      return {
+        ...tok,
+        tengwa: Object.prototype.hasOwnProperty.call(consMap, tok.ipa) ? consMap[tok.ipa] : null
       };
-      reader.readAsText(file);
     }
+    if (Object.prototype.hasOwnProperty.call(diftongen, tok.ipa)) {
+      const [drager, tehta] = diftongen[tok.ipa];
+      return { ...tok, tengwa: drager, tehta, long: true };
+    }
+    const basisKlinker = tok.ipa.replace(/ː+$/g, "");
+    const tehta = KLINKER_TEHTA[basisKlinker] || "acute_above";
+    return { ...tok, tengwa: null, tehta };
+  });
+}
 
-    function addCustomLocation() {
-      const locInput = document.getElementById('new-location-name');
-      const locName = locInput.value.trim();
-      if (locName) {
-        if (!locations.includes(locName)) {
-          locations.push(locName);
-          locInput.value = '';
-          saveData();
-          updateUI();
-          alert(`Locatie '${locName}' toegevoegd!`);
+function tokensNaarPlan(tokens, gekozenModus) {
+  const units = [];
+  const beschrijving = [];
+
+  if (gekozenModus === "classic") {
+    let vrij = null;
+    for (const tok of tokens) {
+      if (tok.kind === "V" && tok.tengwa === null) {
+        if (vrij !== null) {
+          units[vrij].push(tok.tehta);
+          beschrijving[beschrijving.length - 1] += ` + /${tok.ipa}/ (${tok.tehta})`;
+          vrij = null;
         } else {
-          alert("Deze locatie bestaat al!");
+          const drager = (gebruikOverige && tok.long) ? "ara" : "telco";
+          units.push([drager, tok.tehta]);
+          beschrijving.push(`${drager} (drager) + /${tok.ipa}/ (${tok.tehta})`);
         }
+        continue;
+      }
+
+      if (tok.kind === "V") {
+        units.push([tok.tengwa, tok.tehta]);
+        beschrijving.push(`${tok.tengwa} (drager) + /${tok.ipa}/ (${tok.tehta})`);
+        vrij = null;
+        continue;
+      }
+
+      if (tok.tengwa === null) {
+        beschrijving.push(`onbekende klank /${tok.ipa}/ overgeslagen`);
+        vrij = null;
+        continue;
+      }
+
+      units.push([tok.tengwa]);
+      beschrijving.push(`${tok.tengwa} [/${tok.ipa}/]`);
+      vrij = units.length - 1;
+    }
+    return [units, beschrijving];
+  }
+
+  // General Mode: tehta komt op de volgende medeklinker (of op een drager)
+  let wachtend = null;
+  function opDrager(v) {
+    const drager = (gebruikOverige && v.long) ? "ara" : "telco";
+    units.push([drager, v.tehta]);
+    beschrijving.push(`${drager} (drager) + /${v.ipa}/ (${v.tehta})`);
+  }
+
+  for (const tok of tokens) {
+    if (tok.kind === "V" && tok.tengwa === null) {
+      if (wachtend) opDrager(wachtend);
+      wachtend = tok;
+      continue;
+    }
+
+    if (tok.kind === "V") {
+      if (wachtend) {
+        opDrager(wachtend);
+        wachtend = null;
+      }
+      units.push([tok.tengwa, tok.tehta]);
+      beschrijving.push(`${tok.tengwa} (drager) + /${tok.ipa}/ (${tok.tehta})`);
+      continue;
+    }
+
+    if (tok.tengwa === null) {
+      if (wachtend) {
+        opDrager(wachtend);
+        wachtend = null;
+      }
+      beschrijving.push(`onbekende klank /${tok.ipa}/ overgeslagen`);
+      continue;
+    }
+
+    const unit = [tok.tengwa];
+    let tekst = `${tok.tengwa} [/${tok.ipa}/]`;
+    if (wachtend) {
+      unit.push(wachtend.tehta);
+      tekst += ` + (/${wachtend.ipa}/ -> ${wachtend.tehta})`;
+      wachtend = null;
+    }
+    units.push(unit);
+    beschrijving.push(tekst);
+  }
+
+  if (wachtend) {
+    opDrager(wachtend);
+  }
+
+  return [units, beschrijving];
+}
+
+function vertaalNlZin(zin) {
+  const woorden = [];
+  const ipaDelen = [];
+
+  for (const woord of zin.trim().split(/\s+/)) {
+    const m = woord.match(/^([^\p{L}\p{N}_]*)(.*?)([^\p{L}\p{N}_]*)$/u);
+    const [prefix, kern, suffix] = m ? [m[1], m[2], m[3]] : ["", woord, ""];
+    if (!kern) continue;
+
+    const ipa = nederlandsNaarIpa(kern);
+    const tokens = koppelTengwar(ipaNaarTokens(ipa));
+    const [planUnits, stappen] = tokensNaarPlan(tokens, modus);
+
+    ipaDelen.push(`/${ipa}/`);
+    woorden.push({
+      woord: kern,
+      prefix,
+      suffix,
+      ipa: `/${ipa}/`,
+      units: planUnits,
+      opbouw: stappen.join(" -> ")
+    });
+  }
+
+  return { woorden, ipaTekst: ipaDelen.length ? ipaDelen.join(" ") : "//" };
+}
+
+const NL_WOORDENLIJST = [
+  "bc",
+  "hallo", "wereld", "woord", "woorden", "huis", "huizen", "boek", "boeken",
+  "licht", "nacht", "water", "vuur", "muur", "buur", "duur", "zuur", "uur",
+  "lucht", "aarde", "vriend", "vrienden", "elven", "elf", "taal", "talen",
+  "schrijven", "schrift", "lezen", "mode", "klassiek", "algemeen",
+  "kerst", "kerstmis", "kerstboom", "kerstman", "puzzel", "kerstpuzzel",
+  "winter", "sneeuw", "ster", "sterren", "maan", "zon", "hemel", "wolk",
+  "boom", "bomen", "bos", "berg", "bergen", "rivier", "zee", "strand",
+  "stad", "dorp", "straat", "weg", "brug", "poort", "toren", "kasteel",
+  "koning", "koningin", "prins", "prinses", "ridder", "zwaard", "schild",
+  "ring", "goud", "zilver", "steen", "edelsteen", "schat", "geheim",
+  "mens", "mensen", "man", "vrouw", "kind", "kinderen", "vader", "moeder",
+  "broer", "zus", "familie", "naam", "namen", "stem", "hart", "hand", "oog",
+  "goed", "groot", "klein", "nieuw", "oud", "mooi", "lang", "kort", "hoog",
+  "diep", "warm", "koud", "donker", "helder", "stil", "snel", "vrij",
+  "beer", "beren", "paard", "hond", "kat", "vogel", "vis", "wolf", "draak",
+  "brood", "kaas", "melk", "bier", "wijn", "appel", "peer", "taart", "feest"
+];
+
+const KLANK_REGELS = [
+  ["sch", "sx"], ["ch", "x"], ["ng", "ŋ"], ["nk", "ŋk"], ["tj", "tj"], ["sj", "sj"], ["qu", "kw"],
+  ["auw", "au"], ["ouw", "au"], ["oe", "u"], ["ui", "oi"], ["eu", "o"], ["ei", "ai"], ["ij", "ai"],
+  ["ou", "au"], ["au", "au"], ["aa", "a"], ["ee", "e"], ["oo", "o"], ["uu", "u"], ["ie", "i"],
+  ["a", "a"], ["e", "e"], ["i", "i"], ["o", "o"], ["u", "u"], ["y", "i"],
+  ["w", "ʋ"], ["g", "ɣ"], ["c", "k"], ["q", "k"], ["x", "ks"], ["v", "v"], ["z", "z"], ["r", "r"]
+];
+
+const WOORD_PATROON = new RegExp(
+  KLANK_REGELS.map(([k]) => k).sort((a, b) => b.length - a.length).join("|"),
+  "g"
+);
+
+function nederlandsNaarGrofFonetisch(woord) {
+  const enkel = woord.toLowerCase().replace(/([b-df-hj-np-tv-z])\1/g, "$1");
+  return enkel.replace(WOORD_PATROON, m => {
+    const regel = KLANK_REGELS.find(([k]) => k === m);
+    return regel ? regel[1] : m;
+  });
+}
+
+const WOORDEN_MET_FONETIEK = NL_WOORDENLIJST.map(w => ({
+  woord: w,
+  fon: nederlandsNaarGrofFonetisch(w)
+}));
+
+function normaliseerVoorVergelijking(s) {
+  return s
+    .replace(/ː/g, "")
+    .replace(/ʋ|w/g, "v")
+    .replace(/ɣ|x/g, "g")
+    .replace(/ŋ/g, "ng")
+    .replace(/θ/g, "t")
+    .replace(/ð/g, "d");
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const kost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + kost);
+    }
+  }
+  return dp[m][n];
+}
+
+function zoekSuggesties(ipaReeks) {
+  const doel = normaliseerVoorVergelijking(ipaReeks);
+  if (!doel) return [];
+  return WOORDEN_MET_FONETIEK
+    .map(item => {
+      const kandidaat = normaliseerVoorVergelijking(item.fon);
+      const afstand = levenshtein(doel, kandidaat);
+      const maxLen = Math.max(doel.length, kandidaat.length, 1);
+      const score = Math.max(0, Math.round((1 - afstand / maxLen) * 100));
+      return { woord: item.woord, afstand, score };
+    })
+    .sort((a, b) => a.afstand - b.afstand || a.woord.length - b.woord.length)
+    .slice(0, 5);
+}
+
+let eenheden = [];
+
+const NS = "http://www.w3.org/2000/svg";
+const GROOTTE = 54;
+const meter = document.createElement("canvas").getContext("2d");
+
+function el(naam, attrs, tekst) {
+  const e = document.createElementNS(NS, naam);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (tekst) e.textContent = tekst;
+  return e;
+}
+
+function tehtaVorm(naam) {
+  const g = el("g", {});
+  const punt = (x, y) => g.appendChild(el("circle", { cx: x, cy: y, r: 2.3 }));
+  const lijn = (d, breedte = 2.2) => g.appendChild(el("path", {
+    d, fill: "none", stroke: "#1f1d1a",
+    "stroke-width": breedte, "stroke-linecap": "round", "stroke-linejoin": "round"
+  }));
+
+  if (naam === "three_dots_above") {
+    punt(-6.5, -2.5); punt(6.5, -2.5); punt(0, -10.5);
+  } else if (naam === "dot_above") {
+    punt(0, -3.5);
+  } else if (naam === "acute_above") {
+    lijn("M -3.5 -2 L 4.5 -12.5", 2.2);
+  } else if (naam === "right_curl") {
+    lijn("M -5.5 -2.5 C -5.5 -10.5 6.5 -11.5 6.5 -5.5 C 6.5 -1.5 1.5 -1 1.5 -4.5 C 1.5 -6.5 4.2 -7 5.5 -5.5", 2.1);
+  } else if (naam === "left_curl") {
+    lijn("M 5.5 -2.5 C 5.5 -10.5 -6.5 -11.5 -6.5 -5.5 C -6.5 -1.5 -1.5 -1 -1.5 -4.5 C -1.5 -6.5 -4.2 -7 -5.5 -5.5", 2.1);
+  }
+  return g;
+}
+
+function tekenUnit(baseId, tehtaId) {
+  const basis = GLYPHS[baseId] || "";
+  meter.font = GROOTTE + "px TengwarLokaal";
+  const m = meter.measureText(basis);
+  const breedte = Math.max(m.width, 18);
+  const boven = 68, hoogte = 96;
+  const svg = el("svg", { width: breedte, height: hoogte, style: "display:block; overflow:visible; fill:#1f1d1a;" });
+  svg.appendChild(el("text", { x: 0, y: boven, "font-family": "TengwarLokaal", "font-size": GROOTTE }, basis));
+  if (tehtaId) {
+    const vorm = tehtaVorm(tehtaId);
+    const midden = ((m.actualBoundingBoxRight || breedte) - (m.actualBoundingBoxLeft || 0)) / 2;
+    const ascent = m.actualBoundingBoxAscent || (GROOTTE * 0.75);
+    vorm.setAttribute("transform", `translate(${midden},${boven - ascent - 4})`);
+    svg.appendChild(vorm);
+  }
+  return svg;
+}
+
+function tekenPlanUnit(unitArray) {
+  const baseId = unitArray.find(s => !TEHTAR.includes(s)) || "telco";
+  const tehtaId = unitArray.find(s => TEHTAR.includes(s)) || null;
+  return tekenUnit(baseId, tehtaId);
+}
+
+function decodeerWoordEenheden(woordUnits) {
+  let out = "";
+  for (const u of woordUnits) {
+    const tehtaMeta = u.tehta ? ALLE_TEHTA_META[u.tehta] : null;
+    const isDrager = u.base === "telco" || u.base === "ara";
+
+    if ((u.base === "yanta" || u.base === "anna") && u.tehta === "acute_above") { out += "ɛi"; continue; }
+    if ((u.base === "yanta" || u.base === "anna") && u.tehta === "right_curl") { out += "œy"; continue; }
+    if ((u.base === "ure" || u.base === "vilya") && u.tehta === "three_dots_above") { out += "ɑu"; continue; }
+
+    const cIpa = Object.prototype.hasOwnProperty.call(DECODE_TENGWAR_IPA, u.base) ? DECODE_TENGWAR_IPA[u.base] : "";
+    const vIpa = tehtaMeta ? tehtaMeta.ipa : "";
+
+    if (isDrager) {
+      out += vIpa + (u.base === "ara" ? "ː" : "");
+    } else if (modus === "general") {
+      out += vIpa + cIpa;
+    } else {
+      out += cIpa + vIpa;
+    }
+  }
+  return out;
+}
+
+function renderNlNaarTengwar() {
+  const tekst = document.getElementById("nl-invoer").value;
+  const { woorden, ipaTekst } = vertaalNlZin(tekst);
+  document.getElementById("nl-naar-ipa").textContent = ipaTekst;
+
+  const scherm = document.getElementById("nl-naar-tengwar-scherm");
+  scherm.replaceChildren();
+
+  if (woorden.length === 0) {
+    const hint = document.createElement("span");
+    hint.className = "leeg-hint";
+    hint.textContent = `Typ links een Nederlands woord of zin om het in ${modus === "classic" ? "Classic Mode" : "General Mode"} te zien.`;
+    scherm.appendChild(hint);
+    return;
+  }
+
+  for (const w of woorden) {
+    const blok = document.createElement("div");
+    blok.title = w.opbouw;
+
+    const rij = document.createElement("div");
+    rij.style.display = "flex";
+    rij.style.alignItems = "flex-end";
+    w.units.forEach(u => rij.appendChild(tekenPlanUnit(u)));
+
+    const sub = document.createElement("div");
+    sub.className = "woord-bijschrift";
+    sub.textContent = `${w.prefix}${w.woord}${w.suffix} ${w.ipa}`;
+
+    blok.append(rij, sub);
+    scherm.appendChild(blok);
+  }
+}
+
+function renderTengwarNaarNl() {
+  const scherm = document.getElementById("tengwar-scherm");
+  scherm.replaceChildren();
+
+  if (eenheden.length === 0) {
+    const hint = document.createElement("span");
+    hint.className = "leeg-hint";
+    hint.textContent = "Gebruik het toetsenbord hieronder om Tengwar-tekens te kiezen.";
+    scherm.appendChild(hint);
+  } else {
+    for (const item of eenheden) {
+      if (item.type === "space") {
+        const sp = document.createElement("div");
+        sp.className = "spatie-blok";
+        scherm.appendChild(sp);
       } else {
-        alert("Vul een locatienaam in!");
+        scherm.appendChild(tekenUnit(item.base, item.tehta));
       }
     }
+  }
 
-    function deleteLocation() {
-      const locToDelete = document.getElementById('delete-location-select').value;
-      if (!locToDelete) return;
-      
-      if (confirm(`Weet je zeker dat je locatie '${locToDelete}' wilt verwijderen?`)) {
-        locations = locations.filter(l => l !== locToDelete);
-        const fallbackLoc = locations[0] || "Thuis";
-        
-        items.forEach(item => {
-          if (item.parent === locToDelete) item.parent = fallbackLoc;
-        });
+  const woordenUnits = [[]];
+  for (const item of eenheden) {
+    if (item.type === "space") woordenUnits.push([]);
+    else woordenUnits[woordenUnits.length - 1].push(item);
+  }
 
-        saveData();
-        updateUI();
-      }
+  const nietLege = woordenUnits.filter(w => w.length > 0);
+  const ipaDelen = nietLege.map(decodeerWoordEenheden);
+  document.getElementById("tengwar-naar-ipa").textContent =
+    ipaDelen.length > 0 ? `/${ipaDelen.join(" ")}/` : "//";
+
+  const sugContainer = document.getElementById("suggesties");
+  sugContainer.replaceChildren();
+
+  if (ipaDelen.length === 0) {
+    const leeg = document.createElement("div");
+    leeg.style.color = "#8a8277";
+    leeg.textContent = "Nog geen Tengwar-tekens ingevoerd.";
+    sugContainer.appendChild(leeg);
+    return;
+  }
+
+  ipaDelen.forEach((ipaWoord, idx) => {
+    const groep = document.createElement("div");
+    groep.className = "suggestie-groep";
+
+    const kop = document.createElement("div");
+    kop.className = "suggestie-kop";
+    kop.textContent = `Woord ${idx + 1} (/${ipaWoord}/):`;
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+
+    const ruwe = document.createElement("span");
+    ruwe.className = "chip";
+    ruwe.textContent = `klank: ${ipaWoord || "—"}`;
+    chips.appendChild(ruwe);
+
+    for (const m of zoekSuggesties(ipaWoord)) {
+      const chip = document.createElement("span");
+      chip.className = m.afstand === 0 ? "chip exact" : "chip";
+      chip.innerHTML = `${m.woord} <small>(${m.score}%)</small>`;
+      chips.appendChild(chip);
     }
 
-    function addCustomTag() {
-      const input = document.getElementById('custom-tag-input');
-      const tag = input.value.trim().toLowerCase();
-      if (tag) {
-        if (!allTags.includes(tag)) allTags.push(tag);
-        if (!selectedTagsForForm.includes(tag)) selectedTagsForForm.push(tag);
-        input.value = '';
-        saveData();
-        renderTagClouds();
-        renderManageTags();
-      }
+    groep.append(kop, chips);
+    sugContainer.appendChild(groep);
+  });
+}
+
+function voegTengwaToe(id) {
+  eenheden.push({ type: "unit", base: id, tehta: null });
+  renderTengwarNaarNl();
+}
+
+function voegTehtaToe(tehtaId) {
+  const laatste = eenheden[eenheden.length - 1];
+  if (laatste && laatste.type === "unit" && laatste.tehta === null) {
+    laatste.tehta = tehtaId;
+  } else {
+    eenheden.push({ type: "unit", base: "telco", tehta: tehtaId });
+  }
+  renderTengwarNaarNl();
+}
+
+function maakTengwaKnop(item) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "key-btn";
+
+  const glyph = document.createElement("span");
+  glyph.className = "key-glyph";
+  glyph.textContent = GLYPHS[item.id] || "";
+
+  const naam = document.createElement("span");
+  naam.className = "key-naam";
+  naam.textContent = item.naam;
+
+  const ipa = document.createElement("span");
+  ipa.className = "key-ipa";
+  ipa.textContent = item.ipa ? `[${item.ipa}]` : "—";
+
+  btn.append(glyph, naam, ipa);
+  btn.addEventListener("click", () => voegTengwaToe(item.id));
+  return btn;
+}
+
+function bouwToetsenbord() {
+  const tehtaGrid = document.getElementById("tehta-toetsen");
+  const hoofdGrid = document.getElementById("hoofd-toetsen");
+  const overigeGrid = document.getElementById("overige-toetsen");
+  const dragerEnkelGrid = document.getElementById("drager-enkel-toetsen");
+
+  tehtaGrid.replaceChildren();
+  hoofdGrid.replaceChildren();
+  overigeGrid.replaceChildren();
+  dragerEnkelGrid.replaceChildren();
+
+  for (const t of TEHTA_TOETSEN) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "key-btn";
+
+    const svgWrap = document.createElement("div");
+    svgWrap.style.height = "2.3rem";
+    svgWrap.style.display = "flex";
+    svgWrap.style.alignItems = "center";
+    const svg = tekenUnit("telco", t.id);
+    svg.setAttribute("height", "54");
+    svg.style.transform = "scale(0.58)";
+    svg.style.transformOrigin = "center center";
+    svgWrap.appendChild(svg);
+
+    const naam = document.createElement("span");
+    naam.className = "key-naam";
+    naam.textContent = t.naam;
+
+    btn.append(svgWrap, naam);
+    btn.addEventListener("click", () => voegTehtaToe(t.id));
+    tehtaGrid.appendChild(btn);
+  }
+
+  for (const item of HOOFD_TOETSEN) {
+    hoofdGrid.appendChild(maakTengwaKnop(item));
+  }
+
+  for (const item of OVERIGE_TOETSEN) {
+    overigeGrid.appendChild(maakTengwaKnop(item));
+  }
+
+  for (const item of DRAGER_ENKEL_TOETSEN) {
+    dragerEnkelGrid.appendChild(maakTengwaKnop(item));
+  }
+}
+
+function updateModusUI() {
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.classList.toggle("actief", btn.dataset.mode === modus);
+  });
+
+  document.getElementById("weergave-titel").textContent = modus === "classic"
+    ? "Tengwar-weergave (Classic Mode)"
+    : "Tengwar-weergave (General Mode)";
+
+  document.getElementById("tehta-instructie").textContent = modus === "classic"
+    ? "1. Klinkers (Tehtar) — plaatst op de voorafgaande medeklinker of drager"
+    : "1. Klinkers (Tehtar) — plaatst op de volgende medeklinker of drager";
+
+  renderNlNaarTengwar();
+  renderTengwarNaarNl();
+}
+
+function updateOverigeToggle() {
+  gebruikOverige = document.getElementById("toggle-overige").checked;
+  document.getElementById("sectie-overige").classList.toggle("verborgen", !gebruikOverige);
+  document.getElementById("sectie-drager-enkel").classList.toggle("verborgen", gebruikOverige);
+  document.getElementById("modus-info").textContent = gebruikOverige
+    ? "Met overige medeklinkers (rómen, lambe, silme, esse, hyarmen)"
+    : "Zonder overige medeklinkers — gebruikt hoofdtabel (o.a. r/l → óre, s → súle, h → harma)";
+  renderNlNaarTengwar();
+}
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    modus = btn.dataset.mode;
+    updateModusUI();
+  });
+});
+
+document.getElementById("toggle-overige").addEventListener("change", updateOverigeToggle);
+document.getElementById("nl-invoer").addEventListener("input", renderNlNaarTengwar);
+
+document.getElementById("btn-wis-nl").addEventListener("click", () => {
+  document.getElementById("nl-invoer").value = "";
+  renderNlNaarTengwar();
+});
+
+document.getElementById("btn-spatie").addEventListener("click", () => {
+  if (eenheden.length > 0 && eenheden[eenheden.length - 1].type !== "space") {
+    eenheden.push({ type: "space" });
+    renderTengwarNaarNl();
+  }
+});
+
+document.getElementById("btn-backspace").addEventListener("click", () => {
+  if (eenheden.length === 0) return;
+  const laatste = eenheden[eenheden.length - 1];
+  if (laatste.type === "unit" && laatste.tehta !== null) {
+    laatste.tehta = null;
+  } else {
+    eenheden.pop();
+  }
+  renderTengwarNaarNl();
+});
+
+document.getElementById("btn-wis-tengwar").addEventListener("click", () => {
+  eenheden = [];
+  renderTengwarNaarNl();
+});
+
+document.getElementById("btn-keer-om").addEventListener("click", () => {
+  const tekst = document.getElementById("nl-invoer").value;
+  const { woorden } = vertaalNlZin(tekst);
+  const nieuweEenheden = [];
+  woorden.forEach((w, wIdx) => {
+    if (wIdx > 0) nieuweEenheden.push({ type: "space" });
+    for (const u of w.units) {
+      const base = u.find(s => !TEHTAR.includes(s)) || "telco";
+      const tehta = u.find(s => TEHTAR.includes(s)) || null;
+      nieuweEenheden.push({ type: "unit", base, tehta });
     }
+  });
+  eenheden = nieuweEenheden;
+  renderTengwarNaarNl();
+});
 
-    function deleteTag(tagToDelete) {
-      if (confirm(`Weet je zeker dat je het trefwoord '${tagToDelete}' wilt verwijderen?`)) {
-        allTags = allTags.filter(t => t !== tagToDelete);
-        selectedTagsForForm = selectedTagsForForm.filter(t => t !== tagToDelete);
-        selectedTagsForFilter = selectedTagsForFilter.filter(t => t !== tagToDelete);
-        
-        items.forEach(item => {
-          if (item.tags) {
-            item.tags = item.tags.filter(t => t !== tagToDelete);
-          }
-        });
+bouwToetsenbord();
+updateOverigeToggle();
+updateModusUI();
 
-        saveData();
-        updateUI();
-      }
-    }
-
-    function toggleTagSelectionForm(tag) {
-      if (selectedTagsForForm.includes(tag)) {
-        selectedTagsForForm = selectedTagsForForm.filter(t => t !== tag);
-      } else {
-        selectedTagsForForm.push(tag);
-      }
-      renderTagClouds();
-    }
-
-    function toggleTagSelectionFilter(tag) {
-      if (selectedTagsForFilter.includes(tag)) {
-        selectedTagsForFilter = selectedTagsForFilter.filter(t => t !== tag);
-      } else {
-        selectedTagsForFilter.push(tag);
-      }
-      renderTagClouds();
-      renderItems();
-    }
-
-    function renderTagClouds() {
-      // Form tags
-      const formCloud = document.getElementById('existing-tags-cloud');
-      formCloud.innerHTML = '';
-      allTags.forEach(tag => {
-        const isSelected = selectedTagsForForm.includes(tag);
-        const chip = document.createElement('span');
-        chip.className = `tag-chip ${isSelected ? 'active' : ''}`;
-        chip.innerText = (tag === 'inhoud' ? '🎒 ' : '') + tag;
-        chip.onclick = () => toggleTagSelectionForm(tag);
-        formCloud.appendChild(chip);
-      });
-
-      // Filter tags op startpagina
-      const filterCloud = document.getElementById('filter-tags-cloud');
-      filterCloud.innerHTML = '';
-      allTags.forEach(tag => {
-        const isSelected = selectedTagsForFilter.includes(tag);
-        const chip = document.createElement('span');
-        chip.className = `tag-chip ${isSelected ? 'active' : ''}`;
-        chip.innerText = (tag === 'inhoud' ? '🎒 ' : '') + tag;
-        chip.onclick = () => toggleTagSelectionFilter(tag);
-        filterCloud.appendChild(chip);
-      });
-    }
-
-    function renderManageTags() {
-      const cloud = document.getElementById('manage-tags-cloud');
-      cloud.innerHTML = '';
-      allTags.forEach(tag => {
-        const chip = document.createElement('span');
-        chip.className = 'manage-tag-chip';
-        chip.innerHTML = `${tag === 'inhoud' ? '🎒 ' : ''}${tag} <button onclick="deleteTag('${tag}')">❌</button>`;
-        cloud.appendChild(chip);
-      });
-    }
-
-    function updateDropdowns() {
-      const filterLoc = document.getElementById('filter-location');
-      const newParent = document.getElementById('new-parent');
-      const moveDest = document.getElementById('move-destination');
-      const delLocSelect = document.getElementById('delete-location-select');
-
-      const currentFilter = filterLoc.value;
-
-      filterLoc.innerHTML = '<option value="ALL">🌍 Alle Locaties</option>';
-      newParent.innerHTML = '';
-      moveDest.innerHTML = '<option value="">Verplaats naar...</option>';
-      delLocSelect.innerHTML = '';
-
-      locations.forEach(loc => {
-        filterLoc.innerHTML += `<option value="${loc}">${loc}</option>`;
-        newParent.innerHTML += `<option value="${loc}">📍 Locatie: ${loc}</option>`;
-        moveDest.innerHTML += `<option value="${loc}">📍 Locatie: ${loc}</option>`;
-        delLocSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
-      });
-
-      const containerItems = items.filter(i => i.tags && i.tags.includes('inhoud'));
-      
-      containerItems.forEach(item => {
-        const editId = document.getElementById('edit-item-id').value;
-        if (item.id !== editId) {
-          newParent.innerHTML += `<option value="ITEM_${item.id}">🎒 In: ${item.name}</option>`;
-          moveDest.innerHTML += `<option value="ITEM_${item.id}">🎒 In: ${item.name}</option>`;
-        }
-      });
-
-      if (locations.includes(currentFilter) || currentFilter === "ALL") {
-        filterLoc.value = currentFilter;
-      }
-    }
-
-    function compressImage(file, callback) {
-      if (!file) return callback(null);
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          const maxDim = 150;
-          let w = img.width, h = img.height;
-          if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
-          else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
-          canvas.width = w; canvas.height = h;
-          ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.5));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveItem() {
-      const id = document.getElementById('edit-item-id').value;
-      const name = document.getElementById('new-name').value.trim();
-      const parentVal = document.getElementById('new-parent').value;
-      const photoInput = document.getElementById('new-photo');
-
-      if (!name) return alert("Vul een naam in voor het item!");
-
-      compressImage(photoInput.files[0], function(base64Image) {
-        if (id) {
-          const item = items.find(i => i.id === id);
-          if (item) {
-            item.name = name;
-            item.parent = parentVal;
-            item.tags = [...selectedTagsForForm];
-            if (base64Image) item.image = base64Image;
-          }
-        } else {
-          const newItem = {
-            id: Date.now().toString(),
-            name: name,
-            parent: parentVal,
-            tags: [...selectedTagsForForm],
-            image: base64Image || ""
-          };
-          items.push(newItem);
-        }
-
-        saveData();
-        resetForm();
-        updateUI();
-      });
-    }
-
-    function editItem(id) {
-      const item = items.find(i => i.id === id);
-      if (!item) return;
-
-      document.getElementById('edit-item-id').value = item.id;
-      document.getElementById('new-name').value = item.name;
-      selectedTagsForForm = [...(item.tags || [])];
-      
-      document.getElementById('form-title').innerText = "✏️ Item Aanpassen";
-      document.getElementById('save-btn').innerText = "Wijzigingen Opslaan";
-      document.getElementById('cancel-btn').classList.remove('hidden');
-      document.getElementById('form-panel').open = true;
-
-      updateDropdowns();
-      document.getElementById('new-parent').value = item.parent;
-      renderTagClouds();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function duplicateItem(id) {
-      const original = items.find(i => i.id === id);
-      if (!original) return;
-
-      const newItem = {
-        id: Date.now().toString(),
-        name: original.name + " (Kopie)",
-        parent: original.parent,
-        tags: [...(original.tags || [])],
-        image: original.image || ""
-      };
-
-      items.push(newItem);
-      saveData();
-      updateUI();
-    }
-
-    function resetForm() {
-      document.getElementById('edit-item-id').value = '';
-      document.getElementById('new-name').value = '';
-      document.getElementById('new-photo').value = '';
-      selectedTagsForForm = [];
-      document.getElementById('form-title').innerText = "➕ Nieuw Item / Instellingen";
-      document.getElementById('save-btn').innerText = "Item Opslaan";
-      document.getElementById('cancel-btn').classList.add('hidden');
-      renderTagClouds();
-      updateDropdowns();
-    }
-
-    function getItemPath(item) {
-      if (locations.includes(item.parent)) {
-        return { rootLocation: item.parent, containerName: null };
-      } else if (item.parent && item.parent.startsWith("ITEM_")) {
-        const parentId = item.parent.replace("ITEM_", "");
-        const parentItem = items.find(i => i.id === parentId);
-        if (parentItem) {
-          const parentPath = getItemPath(parentItem);
-          return {
-            rootLocation: parentPath.rootLocation,
-            containerName: parentItem.name
-          };
-        }
-      }
-      return { rootLocation: locations[0] || "Onbekend", containerName: null };
-    }
-
-    function renderItems() {
-      const list = document.getElementById('item-list');
-      const search = document.getElementById('search-input').value.toLowerCase();
-      const filterLoc = document.getElementById('filter-location').value;
-      const sortOrder = document.getElementById('sort-order').value;
-
-      list.innerHTML = '';
-
-      // Klonen om de originele volgorde te bewaren voor de ID-logs
-      let filteredItems = [...items];
-
-      // Sortering toepassen
-      filteredItems.sort((a, b) => {
-        if (sortOrder === 'AZ') return a.name.localeCompare(b.name);
-        if (sortOrder === 'ZA') return b.name.localeCompare(a.name);
-        if (sortOrder === 'OLDEST') return parseInt(a.id) - parseInt(b.id);
-        return parseInt(b.id) - parseInt(a.id); // NEWEST (standaard)
-      });
-
-      filteredItems.forEach(item => {
-        const path = getItemPath(item);
-        
-        // Zoekfilter
-        const matchesSearch = item.name.toLowerCase().includes(search) || 
-                              (item.tags && item.tags.some(t => t.toLowerCase().includes(search))) ||
-                              (path.containerName && path.containerName.toLowerCase().includes(search));
-        
-        // Locatiefilter
-        const matchesLocation = filterLoc === "ALL" || path.rootLocation === filterLoc;
-
-        // Meerdere Tags Filter (moet álle geselecteerde tags bevatten)
-        const matchesTags = selectedTagsForFilter.length === 0 || 
-                            selectedTagsForFilter.every(tag => item.tags && item.tags.includes(tag));
-
-        if (matchesSearch && matchesLocation && matchesTags) {
-          const isNested = item.parent && item.parent.startsWith("ITEM_");
-          let subText = `📍 ${path.rootLocation}`;
-          if (path.containerName) subText += ` 🎒 (In: ${path.containerName})`;
-
-          const card = document.createElement('div');
-          card.className = `item-card ${isNested ? 'nested' : ''}`;
-          card.innerHTML = `
-            <div class="checkbox-container">
-              <input type="checkbox" value="${item.id}" onchange="toggleBatchBar()">
-            </div>
-            <img class="item-img" src="${item.image || 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'50\'><rect width=\'50\' height=\'50\' fill=\'%23181c18\'/></svg>'}" alt="">
-            <div class="item-info">
-              <div class="item-title">${item.name}</div>
-              <div class="item-sub">${subText}</div>
-              <div>${(item.tags || []).map(t => `<span class="tag">${t === 'inhoud' ? '🎒 ' : ''}${t}</span>`).join('')}</div>
-            </div>
-            <div class="action-btns">
-              <button onclick="duplicateItem('${item.id}')" class="btn-sec" title="Kopiëren">📋</button>
-              <button onclick="editItem('${item.id}')" class="btn-sec" title="Bewerken">✏️</button>
-              <button onclick="deleteItem('${item.id}')" class="btn-danger" title="Verwijderen">🗑️</button>
-            </div>
-          `;
-          list.appendChild(card);
-        }
-      });
-    }
-
-    function toggleBatchBar() {
-      const selected = document.querySelectorAll('.checkbox-container input:checked');
-      const bar = document.getElementById('batch-bar');
-      document.getElementById('selected-count').innerText = `${selected.length} gekozen`;
-      bar.classList.toggle('hidden', selected.length === 0);
-    }
-
-    function moveSelectedItems() {
-      const target = document.getElementById('move-destination').value;
-      if (!target) return alert("Kies een bestemming!");
-
-      const selectedIds = Array.from(document.querySelectorAll('.checkbox-container input:checked')).map(cb => cb.value);
-
-      items.forEach(item => {
-        if (selectedIds.includes(item.id)) {
-          item.parent = target;
-        }
-      });
-
-      saveData();
-      updateUI();
-      toggleBatchBar();
-    }
-
-    function deleteItem(id) {
-      if (confirm("Weet je zeker dat je dit item wilt verwijderen?")) {
-        items = items.filter(i => i.id !== id);
-        items.forEach(i => {
-          if (i.parent === `ITEM_${id}`) i.parent = locations[0] || "Thuis";
-        });
-        saveData();
-        updateUI();
-      }
-    }
-
-    function updateUI() {
-      updateDropdowns();
-      renderTagClouds();
-      renderManageTags();
-      renderItems();
-    }
-
-    // Start-up
-    updateUI();
-  </script>
+document.fonts.load(GROOTTE + "px TengwarLokaal", "\ue000").then(gevonden => {
+  if (!gevonden.length) {
+    document.getElementById("melding").textContent =
+      "Tengwar Telcontar niet gevonden: zet tengtelc.ttf naast dit HTML-bestand.";
+  }
+  bouwToetsenbord();
+  renderNlNaarTengwar();
+  renderTengwarNaarNl();
+});
+</script>
 </body>
 </html>
